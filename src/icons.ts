@@ -55,14 +55,13 @@ export const icons = {
     </g>
   `),
 
-  /** Floor temperature — heat rising off a floor slab: two short coils over a
-   *  solid floor line, distinct from the three-coil `heat` setpoint glyph. */
+  /** Floor temperature: an underfloor heating loop, one pipe snaking through the
+   *  slab in four runs joined by U-bends. Deliberately unlike the rising-coil
+   *  `heat` setpoint glyph so the two pills read apart at a glance. */
   floor: wrap(svg`
-    <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+    <g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"
       stroke-linejoin="round">
-      <path d="M9 14 C9 12 10.5 11.5 10.5 9.5 C10.5 7.5 9 7 9 5" />
-      <path d="M14 14 C14 12 15.5 11.5 15.5 9.5 C15.5 7.5 14 7 14 5" />
-      <path d="M3 19.5 H21" stroke-width="2.6" />
+      <path d="M3.5 4.5 H17.5 a2.5 2.5 0 0 1 0 5 H6.5 a2.5 2.5 0 0 0 0 5 H17.5 a2.5 2.5 0 0 1 0 5 H3.5" />
     </g>
   `),
 

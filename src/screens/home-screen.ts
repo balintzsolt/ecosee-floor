@@ -425,8 +425,8 @@ export class EcoseeHomeScreen extends LitElement {
         color: var(--ecosee-floor, var(--ecosee-cool, #49b6ea));
       }
       .floor-pill .glyph {
-        width: 6.5cqw;
-        height: 6.5cqw;
+        width: 7.4cqw;
+        height: 7.4cqw;
       }
 
       .unavailable {
