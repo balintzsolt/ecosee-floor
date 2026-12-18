@@ -259,7 +259,7 @@ export class EcoseeHomeScreen extends LitElement {
         font-weight: 600;
       }
       .demand .runs {
-        font-size: 4.6cqw;
+        font-size: 5.4cqw;
         font-weight: 500;
         opacity: 0.85;
       }
