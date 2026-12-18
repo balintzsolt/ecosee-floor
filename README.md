@@ -164,6 +164,7 @@ entity: climate.living_room # required, a climate.* entity
 name: Living Room # optional, defaults to the entity's friendly name
 weather_entity: weather.home # optional, shows the weather icon and screen
 humidity_entity: sensor.hallway_humidity # optional, if the thermostat has no humidity
+floor_temperature_entity: sensor.living_room_floor # optional, adds a floor temperature pill
 air_quality_entity: sensor.air_quality_index # optional, adds the AQI gauge
 uv_index_entity: sensor.uv_index # optional, adds the UV gauge
 show_fan: auto # optional, auto | always | never — the Home Screen fan shortcut
@@ -175,31 +176,32 @@ sensors: # optional, the Sensors screen (see below)
     occupancy_entity: binary_sensor.hallway_occupancy
 ```
 
-| Option                   | Required | Description                                                                                                                                        |
-| ------------------------ | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `entity`                 | yes      | The `climate.*` entity the card is bound to. One card drives one thermostat.                                                                       |
-| `name`                   | no       | Label shown above the temperature and atop every control screen. Defaults to the entity's friendly name.                                           |
-| `weather_entity`         | no       | A `weather` entity. Enables the weather icon and the Weather screen.                                                                               |
-| `temperature_entity`     | no       | A temperature sensor shown instead of the thermostat's own reading. Falls back to the thermostat's while unavailable.                              |
-| `humidity_entity`        | no       | Humidity source, for when the climate entity does not report humidity itself.                                                                      |
-| `air_quality_entity`     | no       | An entity carrying a US EPA air-quality index. Adds the AQI gauge.                                                                                 |
-| `uv_index_entity`        | no       | An entity carrying a UV index. Adds the UV gauge.                                                                                                  |
-| `fan_min_on_time_entity` | no       | A `number` entity for fan minimum runtime. Adds a selector to the Fan screen.                                                                      |
-| `sensors`                | no       | Temperature entities for the Sensors screen (see below).                                                                                           |
-| `inactivity_timeout`     | no       | Seconds an open control waits, idle, before returning home. `0` disables. Default 25.                                                              |
-| `standby_screen`         | no       | Dim to a minimal clock display when left idle. Default off.                                                                                        |
-| `hide_name`              | no       | Hide the thermostat name on the Home Screen and control screens. Default off.                                                                      |
-| `compact`                | no       | Render the card smaller (up to 320px instead of 460px). Same layout, scaled down. Default off.                                                     |
-| `hide_glow`              | no       | Hide the blue/amber edge glow shown while cooling or heating. Default off.                                                                         |
-| `background_color`       | no       | Card background: any CSS color (`#1a1a2e`), or `transparent` to show the dashboard behind it.                                                      |
+| Option                     | Required | Description                                                                                                           |
+| -------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------- |
+| `entity`                   | yes      | The `climate.*` entity the card is bound to. One card drives one thermostat.                                          |
+| `name`                     | no       | Label shown above the temperature and atop every control screen. Defaults to the entity's friendly name.              |
+| `weather_entity`           | no       | A `weather` entity. Enables the weather icon and the Weather screen.                                                  |
+| `temperature_entity`       | no       | A temperature sensor shown instead of the thermostat's own reading. Falls back to the thermostat's while unavailable. |
+| `humidity_entity`          | no       | Humidity source, for when the climate entity does not report humidity itself.                                         |
+| `floor_temperature_entity` | no       | A floor temperature sensor (underfloor heating). Adds a read-only floor pill beside the setpoints.                    |
+| `air_quality_entity`       | no       | An entity carrying a US EPA air-quality index. Adds the AQI gauge.                                                    |
+| `uv_index_entity`          | no       | An entity carrying a UV index. Adds the UV gauge.                                                                     |
+| `fan_min_on_time_entity`   | no       | A `number` entity for fan minimum runtime. Adds a selector to the Fan screen.                                         |
+| `sensors`                  | no       | Temperature entities for the Sensors screen (see below).                                                              |
+| `inactivity_timeout`       | no       | Seconds an open control waits, idle, before returning home. `0` disables. Default 25.                                 |
+| `standby_screen`           | no       | Dim to a minimal clock display when left idle. Default off.                                                           |
+| `hide_name`                | no       | Hide the thermostat name on the Home Screen and control screens. Default off.                                         |
+| `compact`                  | no       | Render the card smaller (up to 320px instead of 460px). Same layout, scaled down. Default off.                        |
+| `hide_glow`                | no       | Hide the blue/amber edge glow shown while cooling or heating. Default off.                                            |
+| `background_color`         | no       | Card background: any CSS color (`#1a1a2e`), or `transparent` to show the dashboard behind it.                         |
 
 #### Advanced
 
 Finer-grained knobs for tuning specific screens. `show_fan` is also in the visual
 editor; `standby` and `min_gap` are YAML-only.
 
-| Option     | Required | Description                                                                            |
-| ---------- | -------- | -------------------------------------------------------------------------------------- |
+| Option     | Required | Description                                                                                                                                        |
+| ---------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `show_fan` | no       | When to show the Home Screen fan shortcut: `auto` (only for fans with real speeds), `always` (any fan, On/Auto included), `never`. Default `auto`. |
 | `standby`  | no       | Hide individual elements of the standby (idle) screen — see below. Ignored unless `standby_screen` is on.                                          |
 | `min_gap`  | no       | Minimum separation between the heat and cool setpoints in Heat / Cool (Auto), in your temperature unit. Default 3°F / 1.5°C. `0` lets them meet.   |

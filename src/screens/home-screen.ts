@@ -367,6 +367,27 @@ export class EcoseeHomeScreen extends LitElement {
       .oval.cool {
         color: var(--ecosee-cool, #49b6ea);
       }
+      /* The optional floor-temperature pill: the setpoint ovals' stadium, but a
+       reading rather than a control — not a button, so no pointer cursor and no
+       press feedback. It borrows the cool blue unless --ecosee-floor overrides it;
+       the floor glyph, not the color, is what tells it from the Cool oval. */
+      .floor-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 1.8cqw;
+        padding: 1.8cqw 4.4cqw;
+        border: 0.6cqw solid currentColor;
+        border-radius: 999px;
+        background: color-mix(in srgb, currentColor 14%, transparent);
+        font-size: 8cqw;
+        font-weight: 600;
+        line-height: 1;
+        color: var(--ecosee-floor, var(--ecosee-cool, #49b6ea));
+      }
+      .floor-pill .glyph {
+        width: 6.5cqw;
+        height: 6.5cqw;
+      }
 
       .unavailable {
         font-size: 8cqw;
@@ -632,19 +653,35 @@ export class EcoseeHomeScreen extends LitElement {
     </button>`;
   }
 
-  /** The active setpoint(s) as ecobee-style ovals — the amber Heat oval and/or the
+  /** The setpoint row: the active setpoint(s) as ecobee-style ovals, followed by the
+   *  optional floor-temperature pill. Omitted only when it would be empty.
+   *
+   *  The active setpoint(s) as ecobee-style ovals — the amber Heat oval and/or the
    *  blue Cool oval, matching how the device presents them (heat left, cool right in
    *  Heat / Cool (Auto); a single centered oval in Heat-only / Cool-only). Each oval
    *  is a tap target that opens Temperature Adjust for its own setpoint. */
   private _renderSetpoints(view: HomeView): TemplateResult | typeof nothing {
-    const setpoints = view.setpoints;
-    if (!setpoints || (setpoints.heat === null && setpoints.cool === null)) return nothing;
+    const heat = view.setpoints?.heat ?? null;
+    const cool = view.setpoints?.cool ?? null;
+    const floor = view.floorTemp;
+    if (heat === null && cool === null && floor === null) return nothing;
     return html`
       <div class="setpoints" part="setpoints">
-        ${setpoints.heat !== null ? this._renderOval('heat', setpoints.heat, view.unit) : nothing}
-        ${setpoints.cool !== null ? this._renderOval('cool', setpoints.cool, view.unit) : nothing}
+        ${heat !== null ? this._renderOval('heat', heat, view.unit) : nothing}
+        ${cool !== null ? this._renderOval('cool', cool, view.unit) : nothing}
+        ${floor !== null ? this._renderFloor(floor, view.unit) : nothing}
       </div>
     `;
+  }
+
+  /** The optional floor-temperature pill, sitting after the setpoint ovals in the
+   *  same row. A reading, not a control: it is not a button and emits no action,
+   *  so the row still shows it when the System Mode has no setpoints (Off). */
+  private _renderFloor(value: number, unit: string): TemplateResult {
+    return html`<div class="floor-pill" part="floor-temperature">
+      <span class="sr-only">Floor temperature: </span
+      ><span class="glyph">${icons.floor}</span>${formatTemp(value, unit)}
+    </div>`;
   }
 
   private _renderOval(setpoint: SetpointTarget, value: number, unit: string): TemplateResult {

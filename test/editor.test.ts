@@ -22,6 +22,7 @@ describe('editorSchema — coverage', () => {
       'weather_entity',
       'temperature_entity',
       'humidity_entity',
+      'floor_temperature_entity',
       'air_quality_entity',
       'uv_index_entity',
       'sensors',

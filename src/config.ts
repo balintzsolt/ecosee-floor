@@ -62,6 +62,11 @@ export interface EcoseeCardConfig {
   temperature_entity?: string;
   /** Override humidity source when the climate entity has no `current_humidity`. */
   humidity_entity?: string;
+  /** A temperature entity for the room's floor (underfloor-heating probes report
+   *  one beside the air temperature). Adds a read-only floor pill beside the
+   *  setpoint ovals on the Home Screen; hidden when this is unset/unavailable
+   *  (ADR-0001 graceful degradation). */
+  floor_temperature_entity?: string;
   /** Glyph for custom Comfort Settings (presets without a built-in mapping). One of
    *  the Skin's icon names — `home` / `away` / `sleep` / `comfort`; anything else
    *  falls back to `comfort`. The named ecobee Comfort Settings keep their own icon. */
@@ -146,6 +151,7 @@ export function parseConfig(raw: unknown): EcoseeCardConfig {
       | 'weather_entity'
       | 'temperature_entity'
       | 'humidity_entity'
+      | 'floor_temperature_entity'
       | 'default_comfort_icon'
       | 'fan_min_on_time_entity'
       | 'air_quality_entity'
@@ -167,6 +173,7 @@ export function parseConfig(raw: unknown): EcoseeCardConfig {
     weather_entity: optionalString('weather_entity'),
     temperature_entity: optionalString('temperature_entity'),
     humidity_entity: optionalString('humidity_entity'),
+    floor_temperature_entity: optionalString('floor_temperature_entity'),
     default_comfort_icon: optionalString('default_comfort_icon'),
     fan_min_on_time_entity: optionalString('fan_min_on_time_entity'),
     air_quality_entity: optionalString('air_quality_entity'),

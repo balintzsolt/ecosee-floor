@@ -490,3 +490,57 @@ describe('toHomeView — explicit non-heating hvac_action', () => {
     expect(view.equipment).toBe('idle');
   });
 });
+
+// The optional floor temperature (fork addition), backed by floor_temperature_entity.
+describe('toHomeView — floor temperature', () => {
+  const withFloor = (
+    floor: HassEntityBase | undefined,
+    options: { configured?: boolean; unit?: string; climateState?: string } = {},
+  ) =>
+    toHomeView(
+      hass({
+        climate: {
+          entity_id: 'climate.t',
+          state: options.climateState ?? 'heat',
+          attributes: { current_temperature: 21, temperature: 21 },
+        },
+        extraStates: floor ? { [floor.entity_id]: floor } : {},
+        unit: options.unit ?? '°C',
+      }),
+      config(options.configured === false ? {} : { floor_temperature_entity: 'sensor.floor' }),
+    );
+  const sensor = (state: string, attributes: Record<string, unknown> = {}): HassEntityBase => ({
+    entity_id: 'sensor.floor',
+    state,
+    attributes,
+  });
+
+  it('is null when no floor_temperature_entity is configured', () => {
+    expect(withFloor(sensor('23.4'), { configured: false }).floorTemp).toBeNull();
+  });
+
+  it('is null when the entity is missing, unavailable or non-numeric', () => {
+    expect(withFloor(undefined).floorTemp).toBeNull();
+    expect(withFloor(sensor('unavailable')).floorTemp).toBeNull();
+    expect(withFloor(sensor('warm')).floorTemp).toBeNull();
+  });
+
+  it('reads a sensor state', () => {
+    expect(withFloor(sensor('23.4', { unit_of_measurement: '°C' })).floorTemp).toBe(23.4);
+  });
+
+  it("falls back to a climate entity's current_temperature", () => {
+    expect(withFloor(sensor('heat', { current_temperature: 24 })).floorTemp).toBe(24);
+  });
+
+  it("converts a reading in the other unit to the dashboard's", () => {
+    const view = withFloor(sensor('25', { unit_of_measurement: '°C' }), { unit: '°F' });
+    expect(view.floorTemp).toBe(77);
+  });
+
+  it('stays available while the thermostat itself is unavailable', () => {
+    const view = withFloor(sensor('23'), { climateState: 'unavailable' });
+    expect(view.available).toBe(false);
+    expect(view.floorTemp).toBe(23);
+  });
+});

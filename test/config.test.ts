@@ -81,6 +81,24 @@ describe('parseConfig — air_quality_entity', () => {
   });
 });
 
+describe('parseConfig — floor_temperature_entity', () => {
+  it('leaves floor_temperature_entity undefined when the key is absent', () => {
+    expect(parseConfig(base).floor_temperature_entity).toBeUndefined();
+  });
+
+  it('accepts an entity id', () => {
+    expect(
+      parseConfig({ ...base, floor_temperature_entity: 'sensor.floor' }).floor_temperature_entity,
+    ).toBe('sensor.floor');
+  });
+
+  it('throws when floor_temperature_entity is not a string', () => {
+    expect(() => parseConfig({ ...base, floor_temperature_entity: 42 })).toThrow(
+      /`floor_temperature_entity` must be a string/,
+    );
+  });
+});
+
 describe('parseConfig — uv_index_entity', () => {
   it('leaves uv_index_entity undefined when the key is absent', () => {
     expect(parseConfig(base).uv_index_entity).toBeUndefined();

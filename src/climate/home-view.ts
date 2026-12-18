@@ -86,6 +86,10 @@ export interface HomeView {
    *  affordance shows this condition's glyph — the device reflects the live weather,
    *  not a fixed sun. */
   weatherCondition: string | null;
+  /** The floor temperature in the display unit, or `null` when no usable
+   *  `floor_temperature_entity` is configured (the floor pill is then hidden —
+   *  ADR-0001 graceful degradation). A reading, never a setpoint. */
+  floorTemp: number | null;
   /** The optional air-quality element, or `null` when no usable `air_quality_entity`
    *  is configured (the element is then hidden — ADR-0001 graceful degradation). */
   airQuality: AirQualityView | null;
@@ -267,6 +271,7 @@ export function toHomeView(hass: HomeAssistant, config: EcoseeCardConfig): HomeV
       weatherAvailable: weather !== null,
       weatherCondition: weather,
       fanAvailable: false,
+      floorTemp: toFloorTemp(hass, config),
       airQuality: toAirQuality(hass, config),
       uvIndex: toUvIndex(hass, config),
     };
@@ -295,6 +300,7 @@ export function toHomeView(hass: HomeAssistant, config: EcoseeCardConfig): HomeV
     weatherAvailable: weather !== null,
     weatherCondition: weather,
     fanAvailable: showFanAffordance(toFanModel(hass, config), config.show_fan),
+    floorTemp: toFloorTemp(hass, config),
     airQuality: toAirQuality(hass, config),
     uvIndex: toUvIndex(hass, config),
   };
@@ -316,6 +322,27 @@ export function resolveCurrentTemp(
   if (!source || UNAVAILABLE.has(source.state)) return own;
   const reading = num(source.state) ?? num(source.attributes.current_temperature);
   if (reading === null) return own;
+  return toDisplayUnit(
+    reading,
+    str(source.attributes.unit_of_measurement),
+    hass.config?.unit_system?.temperature,
+  );
+}
+
+/** Derive the optional floor temperature from the configured
+ *  `floor_temperature_entity`: a `sensor` state, or a `climate` entity's
+ *  `current_temperature`, converted to the display unit. Returns `null` — pill
+ *  hidden — when the key is unset, the entity is missing/unavailable, or it
+ *  carries no numeric reading (ADR-0001 graceful degradation). Unlike
+ *  `resolveCurrentTemp` there is nothing to fall back to: the thermostat has no
+ *  floor reading of its own. */
+function toFloorTemp(hass: HomeAssistant, config: EcoseeCardConfig): number | null {
+  const entityId = config.floor_temperature_entity;
+  if (!entityId) return null;
+  const source = hass.states[entityId];
+  if (!source || UNAVAILABLE.has(source.state)) return null;
+  const reading = num(source.state) ?? num(source.attributes.current_temperature);
+  if (reading === null) return null;
   return toDisplayUnit(
     reading,
     str(source.attributes.unit_of_measurement),

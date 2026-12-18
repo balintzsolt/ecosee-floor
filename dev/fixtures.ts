@@ -363,6 +363,42 @@ const unavailableWithAirQuality: Fixture = {
   }),
 };
 
+// An underfloor-heating room thermostat (heat-only, Celsius) with a floor probe:
+// exercises the optional floor-temperature pill beside the Heat oval.
+const floorHeating: Fixture = {
+  label: 'Floor heating',
+  config: {
+    type: 'custom:ecosee-card',
+    entity: 'climate.kitchen',
+    floor_temperature_entity: 'sensor.kitchen_floor_temperature',
+  },
+  hass: makeHass({
+    unit: '°C',
+    climate: {
+      entity_id: 'climate.kitchen',
+      state: 'heat',
+      attributes: {
+        friendly_name: 'Kitchen',
+        current_temperature: 20.5,
+        current_humidity: 59,
+        temperature: 20,
+        hvac_action: 'heating',
+        hvac_modes: ['heat', 'off'],
+        min_temp: 5,
+        max_temp: 35,
+        target_temp_step: 0.5,
+      },
+    },
+    extra: [
+      {
+        entity_id: 'sensor.kitchen_floor_temperature',
+        state: '23.4',
+        attributes: { friendly_name: 'Kitchen floor', unit_of_measurement: '°C' },
+      },
+    ],
+  }),
+};
+
 export const fixtures: Fixture[] = [
   ecobeeAuto,
   ecobeeHeating,
@@ -373,4 +409,5 @@ export const fixtures: Fixture[] = [
   genericDegraded,
   unavailable,
   unavailableWithAirQuality,
+  floorHeating,
 ];

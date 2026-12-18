@@ -25,6 +25,7 @@ function view(overrides: Partial<HomeView> = {}): HomeView {
     weatherAvailable: false,
     weatherCondition: null,
     fanAvailable: false,
+    floorTemp: null,
     airQuality: null,
     uvIndex: null,
     ...overrides,
@@ -370,5 +371,44 @@ describe('Home Screen foot cluster (air quality + UV index)', () => {
     expect(el.shadowRoot!.querySelector('.aqi')).toBeNull();
     expect(foot!.querySelector('.uvi')).not.toBeNull();
     expect(foot!.childElementCount).toBe(1);
+  });
+});
+
+// The optional floor-temperature pill (fork addition): a read-only reading beside
+// the setpoint ovals, backed by its own floor_temperature_entity.
+describe('Home Screen floor-temperature pill', () => {
+  const pill = (el: EcoseeHomeScreen): Element | null =>
+    el.shadowRoot!.querySelector('.floor-pill');
+
+  it('hides the pill when no floor temperature is available', async () => {
+    const el = await mount(view({ floorTemp: null }));
+    expect(pill(el)).toBeNull();
+  });
+
+  it('shows the reading after the setpoint ovals, formatted like them', async () => {
+    const el = await mount(
+      view({ unit: '°C', mode: 'heat', setpoints: { heat: 21, cool: null }, floorTemp: 23.4 }),
+    );
+    const row = el.shadowRoot!.querySelector('.setpoints')!;
+    expect(pill(el)).not.toBeNull();
+    expect(row.lastElementChild).toBe(pill(el));
+    expect(pill(el)!.getAttribute('part')).toBe('floor-temperature');
+    // Half-degree Celsius formatting, the same rule the ovals use.
+    expect(pill(el)!.textContent).toContain('23.5');
+    expect(pill(el)!.querySelector('.sr-only')?.textContent).toContain('Floor temperature');
+  });
+
+  it('is a reading, not a control: no button and no extra setpoint oval', async () => {
+    const el = await mount(
+      view({ mode: 'heat', setpoints: { heat: 70, cool: null }, floorTemp: 75 }),
+    );
+    expect(pill(el)!.tagName).not.toBe('BUTTON');
+    expect(ovals(el)).toHaveLength(1);
+  });
+
+  it('still shows when the System Mode has no setpoints', async () => {
+    const el = await mount(view({ mode: 'off', setpoints: null, floorTemp: 68 }));
+    expect(ovals(el)).toHaveLength(0);
+    expect(pill(el)!.textContent).toContain('68');
   });
 });

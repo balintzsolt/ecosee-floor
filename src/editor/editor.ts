@@ -118,6 +118,13 @@ export function editorSchema(): EditorField[] {
       selector: { entity: { domain: 'sensor', device_class: 'humidity' } },
     },
     {
+      name: 'floor_temperature_entity',
+      label: 'Floor temperature entity',
+      helper:
+        'Optional. Adds a floor-temperature pill beside the setpoints; hidden until an entity is set.',
+      selector: { entity: { domain: 'sensor', device_class: 'temperature' } },
+    },
+    {
       name: 'air_quality_entity',
       label: 'Air quality entity',
       helper:
