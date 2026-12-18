@@ -1,7 +1,7 @@
 import { LitElement, html, css, nothing, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import type { EquipmentStatus } from '../climate/home-view';
-import { formatTemp } from '../climate/home-view';
+import { formatReading, formatTemp } from '../climate/home-view';
 import { weatherIcon } from '../icons';
 import { renderShape, shapeStyles } from '../styles/shape';
 
@@ -23,6 +23,8 @@ export interface StandbyView {
   /** `current_temperature` — the dominant number, reused from the Home Screen. */
   currentTemp: number | null;
   unit: string;
+  /** Show the current temperature unrounded to one decimal (`precise_readings`). */
+  preciseReadings?: boolean;
   /** The outdoor temperature number. Net-new to the base view (it lived only in the
    *  Weather Overlay before). `null` ⇒ the outdoor row is hidden. */
   outdoorTemp: number | null;
@@ -234,7 +236,7 @@ export class EcoseeStandbyScreen extends LitElement {
           ${
             view?.available && view.currentTemp !== null
               ? html`<span aria-label="Current temperature"
-                  >${formatTemp(view.currentTemp, view.unit)}</span
+                  >${formatReading(view.currentTemp, view.unit, view.preciseReadings)}</span
                 >`
               : nothing
           }

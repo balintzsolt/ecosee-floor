@@ -165,6 +165,9 @@ name: Living Room # optional, defaults to the entity's friendly name
 weather_entity: weather.home # optional, shows the weather icon and screen
 humidity_entity: sensor.hallway_humidity # optional, if the thermostat has no humidity
 floor_temperature_entity: sensor.living_room_floor # optional, adds a floor temperature pill
+heating_time_entity: sensor.living_room_heating_time_today # optional, hours heating today
+heating_count_entity: sensor.living_room_heating_runs_today # optional, heating runs today
+precise_readings: true # optional, show readings unrounded to one decimal
 air_quality_entity: sensor.air_quality_index # optional, adds the AQI gauge
 uv_index_entity: sensor.uv_index # optional, adds the UV gauge
 show_fan: auto # optional, auto | always | never — the Home Screen fan shortcut
@@ -184,6 +187,9 @@ sensors: # optional, the Sensors screen (see below)
 | `temperature_entity`       | no       | A temperature sensor shown instead of the thermostat's own reading. Falls back to the thermostat's while unavailable. |
 | `humidity_entity`          | no       | Humidity source, for when the climate entity does not report humidity itself.                                         |
 | `floor_temperature_entity` | no       | A floor temperature sensor (underfloor heating). Adds a read-only floor pill beside the setpoints.                    |
+| `heating_time_entity`      | no       | Hours heating today (e.g. a `history_stats` time sensor). Shown beside the mode indicator.                            |
+| `heating_count_entity`     | no       | Heating runs today (e.g. a `history_stats` count sensor). Shown with the average run length.                          |
+| `precise_readings`         | no       | Show temperature readings to one decimal as reported instead of rounding. Setpoints are unaffected. Default off.      |
 | `air_quality_entity`       | no       | An entity carrying a US EPA air-quality index. Adds the AQI gauge.                                                    |
 | `uv_index_entity`          | no       | An entity carrying a UV index. Adds the UV gauge.                                                                     |
 | `fan_min_on_time_entity`   | no       | A `number` entity for fan minimum runtime. Adds a selector to the Fan screen.                                         |

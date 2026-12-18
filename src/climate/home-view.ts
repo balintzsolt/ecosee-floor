@@ -56,6 +56,19 @@ export interface UvIndexView {
   fraction: number;
 }
 
+/** Today's heat demand (fork addition), shown beside the System Mode indicator.
+ *  Each field is `null` when its entity is unset/unusable; the view is `null` when
+ *  neither the time nor the count is available. */
+export interface HeatDemandView {
+  /** Hours spent heating today. */
+  hours: number | null;
+  /** Number of heating runs today. */
+  count: number | null;
+  /** Average run length in minutes — hours over count; `null` without both, or
+   *  when there has been no run yet. */
+  averageMinutes: number | null;
+}
+
 export interface HomeView {
   /** False when the entity is missing or `unavailable` — Card shows a quiet shell. */
   available: boolean;
@@ -90,6 +103,11 @@ export interface HomeView {
    *  `floor_temperature_entity` is configured (the floor pill is then hidden —
    *  ADR-0001 graceful degradation). A reading, never a setpoint. */
   floorTemp: number | null;
+  /** Show readings (current, floor) unrounded to one decimal (`precise_readings`).
+   *  Absent/`false` keeps the device rounding. Setpoints are unaffected. */
+  preciseReadings?: boolean;
+  /** Today's heat demand, or `null`/absent when neither backing entity is usable. */
+  heatDemand?: HeatDemandView | null;
   /** The optional air-quality element, or `null` when no usable `air_quality_entity`
    *  is configured (the element is then hidden — ADR-0001 graceful degradation). */
   airQuality: AirQualityView | null;
@@ -272,6 +290,8 @@ export function toHomeView(hass: HomeAssistant, config: EcoseeCardConfig): HomeV
       weatherCondition: weather,
       fanAvailable: false,
       floorTemp: toFloorTemp(hass, config),
+      preciseReadings: config.precise_readings === true,
+      heatDemand: toHeatDemand(hass, config),
       airQuality: toAirQuality(hass, config),
       uvIndex: toUvIndex(hass, config),
     };
@@ -301,9 +321,34 @@ export function toHomeView(hass: HomeAssistant, config: EcoseeCardConfig): HomeV
     weatherCondition: weather,
     fanAvailable: showFanAffordance(toFanModel(hass, config), config.show_fan),
     floorTemp: toFloorTemp(hass, config),
+    preciseReadings: config.precise_readings === true,
+    heatDemand: toHeatDemand(hass, config),
     airQuality: toAirQuality(hass, config),
     uvIndex: toUvIndex(hass, config),
   };
+}
+
+/** A non-negative numeric entity state, or `null` when the entity is unset,
+ *  missing, unavailable or non-numeric. */
+function readCounter(hass: HomeAssistant, entityId: string | undefined): number | null {
+  if (!entityId) return null;
+  const entity = hass.states[entityId];
+  if (!entity || UNAVAILABLE.has(entity.state)) return null;
+  const value = num(entity.state);
+  return value === null ? null : Math.max(0, value);
+}
+
+/** Derive today's heat demand from `heating_time_entity` (hours) and
+ *  `heating_count_entity` (runs). Returns `null` — element hidden — when neither
+ *  yields a number (ADR-0001 graceful degradation). The average run length needs
+ *  both, and at least one run. */
+function toHeatDemand(hass: HomeAssistant, config: EcoseeCardConfig): HeatDemandView | null {
+  const hours = readCounter(hass, config.heating_time_entity);
+  const count = readCounter(hass, config.heating_count_entity);
+  if (hours === null && count === null) return null;
+  const averageMinutes =
+    hours !== null && count !== null && count > 0 ? (hours * 60) / count : null;
+  return { hours, count, averageMinutes };
 }
 
 /** The current temperature the Card shows: the configured `temperature_entity`
@@ -363,6 +408,15 @@ function toDisplayUnit(value: number, from: string | undefined, to: string | und
 
 /** Display formatting for temperatures: whole degrees in °F, half degrees in °C,
  *  matching how the device renders numbers. */
+/** Display formatting for a temperature *reading* (current, floor, a sensor):
+ *  the device rounding of `formatTemp` by default, or — with `precise_readings` —
+ *  the value as reported, to one decimal in either unit. Setpoints always use
+ *  `formatTemp`. */
+export function formatReading(value: number | null, unit: string, precise = false): string {
+  if (!precise || value === null) return formatTemp(value, unit);
+  return (Math.round(value * 10) / 10).toFixed(1);
+}
+
 export function formatTemp(value: number | null, unit: string): string {
   if (value === null) return '–';
   const celsius = unit.includes('C');

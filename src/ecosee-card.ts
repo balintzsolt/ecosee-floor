@@ -1,7 +1,7 @@
 import { LitElement, html, css, nothing, type TemplateResult, type PropertyValues } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { CARD_TYPE, parseConfig, type EcoseeCardConfig } from './config';
-import { toHomeView, formatTemp, type HomeView } from './climate/home-view';
+import { toHomeView, formatReading, type HomeView } from './climate/home-view';
 import {
   toTempAdjustModel,
   selectSetpoint,
@@ -51,13 +51,7 @@ import { version } from '../package.json';
  *  are the Main Menu sections, reached via the gear and switched between with the
  *  bottom tab bar. */
 type OverlayKind =
-  | 'temperature'
-  | 'system-mode'
-  | 'comfort-setting'
-  | 'system'
-  | 'fan'
-  | 'sensors'
-  | 'weather';
+  'temperature' | 'system-mode' | 'comfort-setting' | 'system' | 'fan' | 'sensors' | 'weather';
 
 /**
  * One Overlay's wiring, gathered in a single place: whether it has anything to show
@@ -650,7 +644,10 @@ export class EcoseeCard extends LitElement implements LovelaceCard {
     // The badge mirrors the Home Screen's current temperature — same value, same
     // shared formatter (whole °F, half °C) — so reuse the already-derived `view`
     // rather than recomputing `toHomeView`, and never Math.round it independently.
-    const temp = view.currentTemp === null ? null : formatTemp(view.currentTemp, view.unit);
+    const temp =
+      view.currentTemp === null
+        ? null
+        : formatReading(view.currentTemp, view.unit, view.preciseReadings);
     const model = toTabBarModel(kind, temp, {
       system: this._overlays.system.available(hass, config),
       sensors: this._overlays.sensors.available(hass, config),

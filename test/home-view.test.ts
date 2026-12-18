@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { toHomeView, formatTemp } from '../src/climate/home-view';
+import { toHomeView, formatTemp, formatReading } from '../src/climate/home-view';
 import type { EcoseeCardConfig } from '../src/config';
 import type { HassEntityBase, HomeAssistant } from '../src/types/hass';
 
@@ -542,5 +542,67 @@ describe('toHomeView — floor temperature', () => {
     const view = withFloor(sensor('23'), { climateState: 'unavailable' });
     expect(view.available).toBe(false);
     expect(view.floorTemp).toBe(23);
+  });
+});
+
+// Today's heat demand (fork addition): heating hours + run count, average derived.
+describe('toHomeView — heat demand', () => {
+  const build = (states: Record<string, string>, overrides: Partial<EcoseeCardConfig>) =>
+    toHomeView(
+      hass({
+        climate: { entity_id: 'climate.t', state: 'heat', attributes: { temperature: 21 } },
+        extraStates: Object.fromEntries(
+          Object.entries(states).map(([id, state]) => [
+            id,
+            { entity_id: id, state, attributes: {} },
+          ]),
+        ),
+        unit: '°C',
+      }),
+      config(overrides),
+    );
+  const both = { heating_time_entity: 'sensor.time', heating_count_entity: 'sensor.count' };
+
+  it('is null when neither entity is configured or usable', () => {
+    expect(build({}, {}).heatDemand).toBeNull();
+    expect(build({ 'sensor.time': 'unavailable' }, both).heatDemand).toBeNull();
+  });
+
+  it('derives the average run length in minutes from hours and count', () => {
+    const view = build({ 'sensor.time': '3.5', 'sensor.count': '6' }, both);
+    expect(view.heatDemand).toEqual({ hours: 3.5, count: 6, averageMinutes: 35 });
+  });
+
+  it('has no average before the first run, or with only one entity', () => {
+    expect(build({ 'sensor.time': '0', 'sensor.count': '0' }, both).heatDemand).toEqual({
+      hours: 0,
+      count: 0,
+      averageMinutes: null,
+    });
+    expect(
+      build({ 'sensor.time': '2' }, { heating_time_entity: 'sensor.time' }).heatDemand,
+    ).toEqual({ hours: 2, count: null, averageMinutes: null });
+  });
+});
+
+describe('formatReading', () => {
+  it('keeps the device rounding by default', () => {
+    expect(formatReading(20.9, '°C')).toBe('21');
+    expect(formatReading(20.7, '°C')).toBe('20.5');
+  });
+
+  it('shows the reported value to one decimal when precise', () => {
+    expect(formatReading(20.9, '°C', true)).toBe('20.9');
+    expect(formatReading(21, '°C', true)).toBe('21.0');
+    expect(formatReading(72.44, '°F', true)).toBe('72.4');
+    expect(formatReading(null, '°C', true)).toBe('–');
+  });
+
+  it('carries the precise_readings flag into the view', () => {
+    const view = toHomeView(
+      hass({ climate: { entity_id: 'climate.t', state: 'heat', attributes: {} } }),
+      config({ precise_readings: true }),
+    );
+    expect(view.preciseReadings).toBe(true);
   });
 });

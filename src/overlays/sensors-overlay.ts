@@ -1,7 +1,7 @@
 import { LitElement, html, css, nothing, type TemplateResult } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
-import { formatTemp } from '../climate/home-view';
+import { formatReading } from '../climate/home-view';
 import type { SensorsModel, SensorCard } from '../sensors/sensors';
 import { icons } from '../icons';
 
@@ -152,7 +152,7 @@ export class EcoseeSensorsOverlay extends LitElement {
     }
   `;
 
-  private _renderCard(card: SensorCard, unit: string): TemplateResult {
+  private _renderCard(card: SensorCard, unit: string, precise = false): TemplateResult {
     return html`
       <div class="card" role="listitem">
         <span class="card-icon" aria-hidden="true">
@@ -161,7 +161,7 @@ export class EcoseeSensorsOverlay extends LitElement {
         <div class="text">
           <div class="name">${card.name}</div>
           <div class="reading">
-            <span class="temp">${formatTemp(card.temp, unit)}°</span>
+            <span class="temp">${formatReading(card.temp, unit, precise)}°</span>
             ${
               card.occupied === null
                 ? nothing
@@ -188,7 +188,7 @@ export class EcoseeSensorsOverlay extends LitElement {
           ${repeat(
             model.cards,
             (card) => card.key,
-            (card) => this._renderCard(card, model.unit),
+            (card) => this._renderCard(card, model.unit, model.precise),
           )}
         </div>
       </div>

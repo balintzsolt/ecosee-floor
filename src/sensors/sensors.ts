@@ -36,6 +36,8 @@ export interface SensorCard {
 export interface SensorsModel {
   /** The temperature unit (°F / °C) the overlay formats card temperatures with. */
   unit: string;
+  /** Show card temperatures unrounded to one decimal (`precise_readings`). */
+  precise?: boolean;
   /** False when no *configured* sensor yields a usable card — the Sensors
    *  sub-screen is then hidden (issue #9 acceptance criteria). The thermostat's
    *  own temperature alone does not surface the sub-screen, so `cards` is empty
@@ -140,9 +142,10 @@ export function toSensorsModel(hass: HomeAssistant, config: EcoseeCardConfig): S
     .map((sensor) => toSensorCard(hass, sensor))
     .filter((card): card is SensorCard => card !== null);
 
-  if (configured.length === 0) return { unit, available: false, cards: [] };
+  const precise = config.precise_readings === true;
+  if (configured.length === 0) return { unit, precise, available: false, cards: [] };
 
   const thermostat = toThermostatCard(hass, config);
   const cards = thermostat ? [thermostat, ...configured] : configured;
-  return { unit, available: true, cards };
+  return { unit, precise, available: true, cards };
 }

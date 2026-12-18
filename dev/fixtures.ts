@@ -371,6 +371,9 @@ const floorHeating: Fixture = {
     type: 'custom:ecosee-card',
     entity: 'climate.kitchen',
     floor_temperature_entity: 'sensor.kitchen_floor_temperature',
+    heating_time_entity: 'sensor.kitchen_heating_time_today',
+    heating_count_entity: 'sensor.kitchen_heating_runs_today',
+    precise_readings: true,
   },
   hass: makeHass({
     unit: '°C',
@@ -379,7 +382,7 @@ const floorHeating: Fixture = {
       state: 'heat',
       attributes: {
         friendly_name: 'Kitchen',
-        current_temperature: 20.5,
+        current_temperature: 20.7,
         current_humidity: 59,
         temperature: 20,
         hvac_action: 'heating',
@@ -395,6 +398,12 @@ const floorHeating: Fixture = {
         state: '23.4',
         attributes: { friendly_name: 'Kitchen floor', unit_of_measurement: '°C' },
       },
+      {
+        entity_id: 'sensor.kitchen_heating_time_today',
+        state: '3.42',
+        attributes: { unit_of_measurement: 'h' },
+      },
+      { entity_id: 'sensor.kitchen_heating_runs_today', state: '5', attributes: {} },
     ],
   }),
 };

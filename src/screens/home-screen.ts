@@ -7,7 +7,8 @@ import type {
   SystemMode,
   UvIndexView,
 } from '../climate/home-view';
-import { formatTemp } from '../climate/home-view';
+import type { HeatDemandView } from '../climate/home-view';
+import { formatReading, formatTemp } from '../climate/home-view';
 import { systemModeGlyph } from '../climate/system-mode';
 import { icons, weatherIcon } from '../icons';
 import { renderShape, shapeStyles } from '../styles/shape';
@@ -222,6 +223,39 @@ export class EcoseeHomeScreen extends LitElement {
       .mode .glyph {
         width: 10cqw;
         height: 10cqw;
+      }
+      /* Today's heat demand (fork addition): a small two-line readout hanging off
+       the right of the System Mode indicator — heating hours on top, run count and
+       average run length beneath. Absolutely positioned inside the indicator so it
+       never takes a slot in the row's even spread (the indicator stays centered)
+       and follows the indicator in the four-glyph layout. Muted, so the indicator
+       remains the control. */
+      .mode {
+        position: relative;
+      }
+      .demand {
+        position: absolute;
+        left: 100%;
+        top: 50%;
+        transform: translateY(-50%);
+        margin-left: 2.4cqw;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.6cqw;
+        white-space: nowrap;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+        color: var(--ecosee-demand, var(--ecosee-heat, #f3a13c));
+      }
+      .demand .hours {
+        font-size: 4.6cqw;
+        font-weight: 600;
+      }
+      .demand .runs {
+        font-size: 3.3cqw;
+        font-weight: 500;
+        opacity: 0.85;
       }
       .mode-off {
         display: inline-flex;
@@ -559,7 +593,7 @@ export class EcoseeHomeScreen extends LitElement {
                     aria-label="Adjust temperature"
                     @click=${() => this._emit('temperature')}
                   >
-                    ${formatTemp(view.currentTemp, view.unit)}
+                    ${formatReading(view.currentTemp, view.unit, view.preciseReadings)}
                   </button>
                   ${this._renderSetpoints(view)}
                 `
@@ -644,13 +678,47 @@ export class EcoseeHomeScreen extends LitElement {
       mode === 'off'
         ? html`<span class="mode-off">OFF</span>`
         : html`<span class="glyph">${systemModeGlyph(mode)}</span>`;
+    const demand = view.heatDemand ?? null;
+    const label = demand
+      ? `${this._modeLabel(mode)}. ${this._demandLabel(demand)}`
+      : this._modeLabel(mode);
     return html`<button
       class="mode raised"
-      aria-label=${this._modeLabel(mode)}
+      aria-label=${label}
       @click=${() => this._emit('system-mode')}
     >
-      ${content}
+      ${content}${demand ? this._renderDemand(demand) : nothing}
     </button>`;
+  }
+
+  /** Today's heat demand beside the System Mode indicator: heating hours on the
+   *  first line, then run count and average run length. Each part shows only when
+   *  its number is present (ADR-0001). */
+  private _renderDemand(demand: HeatDemandView): TemplateResult {
+    const runs = [
+      demand.count !== null ? `${Math.round(demand.count)}×` : null,
+      demand.averageMinutes !== null ? this._formatMinutes(demand.averageMinutes) : null,
+    ].filter((part): part is string => part !== null);
+    return html`<span class="demand" part="heat-demand" aria-hidden="true">
+      ${demand.hours !== null ? html`<span class="hours">${demand.hours.toFixed(1)}h</span>` : nothing}
+      ${runs.length > 0 ? html`<span class="runs">${runs.join(' · ')}</span>` : nothing}
+    </span>`;
+  }
+
+  /** A run length: whole minutes under an hour, otherwise hours to one decimal. */
+  private _formatMinutes(minutes: number): string {
+    return minutes < 60 ? `${Math.round(minutes)}m` : `${(minutes / 60).toFixed(1)}h`;
+  }
+
+  private _demandLabel(demand: HeatDemandView): string {
+    const parts = [
+      demand.hours !== null ? `${demand.hours.toFixed(1)} hours heating today` : null,
+      demand.count !== null ? `${Math.round(demand.count)} runs` : null,
+      demand.averageMinutes !== null
+        ? `average run ${this._formatMinutes(demand.averageMinutes)}`
+        : null,
+    ].filter((part): part is string => part !== null);
+    return parts.join(', ');
   }
 
   /** The setpoint row: the active setpoint(s) as ecobee-style ovals, followed by the
@@ -669,7 +737,7 @@ export class EcoseeHomeScreen extends LitElement {
       <div class="setpoints" part="setpoints">
         ${heat !== null ? this._renderOval('heat', heat, view.unit) : nothing}
         ${cool !== null ? this._renderOval('cool', cool, view.unit) : nothing}
-        ${floor !== null ? this._renderFloor(floor, view.unit) : nothing}
+        ${floor !== null ? this._renderFloor(floor, view.unit, view.preciseReadings) : nothing}
       </div>
     `;
   }
@@ -677,10 +745,10 @@ export class EcoseeHomeScreen extends LitElement {
   /** The optional floor-temperature pill, sitting after the setpoint ovals in the
    *  same row. A reading, not a control: it is not a button and emits no action,
    *  so the row still shows it when the System Mode has no setpoints (Off). */
-  private _renderFloor(value: number, unit: string): TemplateResult {
+  private _renderFloor(value: number, unit: string, precise = false): TemplateResult {
     return html`<div class="floor-pill" part="floor-temperature">
       <span class="sr-only">Floor temperature: </span
-      ><span class="glyph">${icons.floor}</span>${formatTemp(value, unit)}
+      ><span class="glyph">${icons.floor}</span>${formatReading(value, unit, precise)}
     </div>`;
   }
 

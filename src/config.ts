@@ -67,6 +67,18 @@ export interface EcoseeCardConfig {
    *  setpoint ovals on the Home Screen; hidden when this is unset/unavailable
    *  (ADR-0001 graceful degradation). */
   floor_temperature_entity?: string;
+  /** Hours the room has been heating today (typically a `history_stats` time
+   *  sensor that resets at midnight). Shown beside the System Mode indicator on the
+   *  Home Screen; hidden when unset/unavailable (ADR-0001). */
+  heating_time_entity?: string;
+  /** Number of heating runs today (typically a `history_stats` count sensor).
+   *  Shown under the heating time, with the average run length derived from the
+   *  two; hidden when unset/unavailable (ADR-0001). */
+  heating_count_entity?: string;
+  /** Show temperature readings (current, floor, sensors) exactly as reported, to
+   *  one decimal, instead of the device's whole-°F / half-°C rounding. Setpoints
+   *  keep the device formatting. Absent/`false` keeps today's rounding. */
+  precise_readings?: boolean;
   /** Glyph for custom Comfort Settings (presets without a built-in mapping). One of
    *  the Skin's icon names — `home` / `away` / `sleep` / `comfort`; anything else
    *  falls back to `comfort`. The named ecobee Comfort Settings keep their own icon. */
@@ -152,6 +164,8 @@ export function parseConfig(raw: unknown): EcoseeCardConfig {
       | 'temperature_entity'
       | 'humidity_entity'
       | 'floor_temperature_entity'
+      | 'heating_time_entity'
+      | 'heating_count_entity'
       | 'default_comfort_icon'
       | 'fan_min_on_time_entity'
       | 'air_quality_entity'
@@ -174,6 +188,9 @@ export function parseConfig(raw: unknown): EcoseeCardConfig {
     temperature_entity: optionalString('temperature_entity'),
     humidity_entity: optionalString('humidity_entity'),
     floor_temperature_entity: optionalString('floor_temperature_entity'),
+    heating_time_entity: optionalString('heating_time_entity'),
+    heating_count_entity: optionalString('heating_count_entity'),
+    precise_readings: parseOptionalBoolean(raw.precise_readings, 'precise_readings'),
     default_comfort_icon: optionalString('default_comfort_icon'),
     fan_min_on_time_entity: optionalString('fan_min_on_time_entity'),
     air_quality_entity: optionalString('air_quality_entity'),

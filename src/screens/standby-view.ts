@@ -28,6 +28,7 @@ export function toStandbyView(hass: HomeAssistant, config: EcoseeCardConfig): St
     available: home.available,
     currentTemp: standby?.current_temp === false ? null : home.currentTemp,
     unit: home.unit,
+    preciseReadings: home.preciseReadings,
     // Outdoor temp is net-new to the base view — it lived only in the Weather
     // Overlay. Reuse its current-conditions temp rather than re-reading the entity.
     outdoorTemp: standby?.outdoor_temp === false ? null : weather.current.temp,

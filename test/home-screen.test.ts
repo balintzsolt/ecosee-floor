@@ -412,3 +412,51 @@ describe('Home Screen floor-temperature pill', () => {
     expect(pill(el)!.textContent).toContain('68');
   });
 });
+
+// Fork additions: exact readings and today's heat demand beside the mode indicator.
+describe('Home Screen exact readings', () => {
+  it('shows the current and floor temperatures unrounded when precise', async () => {
+    const el = await mount(
+      view({
+        unit: '°C',
+        mode: 'heat',
+        currentTemp: 20.9,
+        setpoints: { heat: 20, cool: null },
+        floorTemp: 21.2,
+        preciseReadings: true,
+      }),
+    );
+    expect(el.shadowRoot!.querySelector('.temp')!.textContent!.trim()).toBe('20.9');
+    expect(el.shadowRoot!.querySelector('.floor-pill')!.textContent).toContain('21.2');
+    // Setpoints keep the device formatting.
+    expect(ovals(el)[0].textContent!.trim()).toBe('20');
+  });
+});
+
+describe('Home Screen heat demand', () => {
+  const demand = (el: EcoseeHomeScreen): Element | null => el.shadowRoot!.querySelector('.demand');
+
+  it('is absent when no heat demand is available', async () => {
+    const el = await mount(view());
+    expect(demand(el)).toBeNull();
+  });
+
+  it('shows hours, run count and average run beside the mode indicator', async () => {
+    const el = await mount(view({ heatDemand: { hours: 3.5, count: 6, averageMinutes: 35 } }));
+    const mode = el.shadowRoot!.querySelector('.mode')!;
+    expect(demand(el)!.parentElement).toBe(mode);
+    expect(demand(el)!.querySelector('.hours')!.textContent).toBe('3.5h');
+    expect(demand(el)!.querySelector('.runs')!.textContent).toBe('6× · 35m');
+    expect(mode.getAttribute('aria-label')).toContain('3.5 hours heating today');
+  });
+
+  it('shows long average runs in hours and omits missing parts', async () => {
+    const long = await mount(view({ heatDemand: { hours: 4, count: 2, averageMinutes: 120 } }));
+    expect(demand(long)!.querySelector('.runs')!.textContent).toBe('2× · 2.0h');
+    const hoursOnly = await mount(
+      view({ heatDemand: { hours: 1.25, count: null, averageMinutes: null } }),
+    );
+    expect(demand(hoursOnly)!.querySelector('.hours')!.textContent).toBe('1.3h');
+    expect(demand(hoursOnly)!.querySelector('.runs')).toBeNull();
+  });
+});

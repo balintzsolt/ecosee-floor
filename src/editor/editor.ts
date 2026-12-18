@@ -125,6 +125,26 @@ export function editorSchema(): EditorField[] {
       selector: { entity: { domain: 'sensor', device_class: 'temperature' } },
     },
     {
+      name: 'heating_time_entity',
+      label: 'Heating time today entity',
+      helper:
+        'Optional. Hours heating today, shown beside the mode indicator; hidden until an entity is set.',
+      selector: { entity: { domain: 'sensor' } },
+    },
+    {
+      name: 'heating_count_entity',
+      label: 'Heating runs today entity',
+      helper:
+        'Optional. Heating runs today, shown with the average run length; hidden until an entity is set.',
+      selector: { entity: { domain: 'sensor' } },
+    },
+    {
+      name: 'precise_readings',
+      label: 'Exact temperature readings',
+      helper: 'Optional. Show readings to one decimal as reported, instead of rounding them.',
+      selector: { boolean: {} },
+    },
+    {
       name: 'air_quality_entity',
       label: 'Air quality entity',
       helper:
