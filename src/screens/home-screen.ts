@@ -255,11 +255,11 @@ export class EcoseeHomeScreen extends LitElement {
         cursor: default;
       }
       .demand .hours {
-        font-size: 4.6cqw;
+        font-size: 6.2cqw;
         font-weight: 600;
       }
       .demand .runs {
-        font-size: 3.3cqw;
+        font-size: 4.6cqw;
         font-weight: 500;
         opacity: 0.85;
       }
