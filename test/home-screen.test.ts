@@ -460,3 +460,24 @@ describe('Home Screen heat demand', () => {
     expect(demand(hoursOnly)!.querySelector('.runs')).toBeNull();
   });
 });
+
+describe('Home Screen read-only monitor', () => {
+  it('shows the reading without a menu or temperature control', async () => {
+    const el = await mount(
+      view({
+        unit: '°C',
+        mode: 'unknown',
+        currentTemp: 21.4,
+        humidity: 59.1,
+        setpoints: null,
+        readOnly: true,
+        preciseReadings: true,
+      }),
+    );
+    const root = el.shadowRoot!;
+    expect(root.querySelector('button.temp')).toBeNull();
+    expect(root.querySelector('div.temp')!.textContent!.trim()).toBe('21.4');
+    expect(root.querySelector('button.menu')).toBeNull();
+    expect(root.querySelector('.hum')!.textContent).toContain('59.1%');
+  });
+});

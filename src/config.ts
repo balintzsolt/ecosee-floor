@@ -154,7 +154,10 @@ export function parseConfig(raw: unknown): EcoseeCardConfig {
   if (typeof entity !== 'string' || entity.length === 0) {
     throw new Error('ecosee: `entity` is required (a `climate.*` entity).');
   }
-  if (!entity.startsWith('climate.')) {
+  // Fork addition: a `sensor.*` entity binds the Card as a read-only room monitor
+  // (temperature, plus humidity via `humidity_entity`) with no thermostat controls.
+  const monitor = entity.startsWith('sensor.');
+  if (!entity.startsWith('climate.') && !monitor) {
     throw new Error(`ecosee: \`entity\` must be a climate entity, got "${entity}".`);
   }
   const optionalString = (
@@ -185,7 +188,9 @@ export function parseConfig(raw: unknown): EcoseeCardConfig {
     entity,
     name: optionalString('name'),
     weather_entity: optionalString('weather_entity'),
-    temperature_entity: optionalString('temperature_entity'),
+    // A monitor Card reads its temperature from the bound sensor itself unless
+    // another source is named.
+    temperature_entity: optionalString('temperature_entity') ?? (monitor ? entity : undefined),
     humidity_entity: optionalString('humidity_entity'),
     floor_temperature_entity: optionalString('floor_temperature_entity'),
     heating_time_entity: optionalString('heating_time_entity'),

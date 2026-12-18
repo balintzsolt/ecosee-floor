@@ -106,6 +106,9 @@ export interface HomeView {
   /** Show readings (current, floor) unrounded to one decimal (`precise_readings`).
    *  Absent/`false` keeps the device rounding. Setpoints are unaffected. */
   preciseReadings?: boolean;
+  /** True when the Card is bound to a plain `sensor.*` (a room monitor): the Home
+   *  Screen shows readings only, with no menu and no temperature adjustment. */
+  readOnly?: boolean;
   /** Today's heat demand, or `null`/absent when neither backing entity is usable. */
   heatDemand?: HeatDemandView | null;
   /** The optional air-quality element, or `null` when no usable `air_quality_entity`
@@ -291,6 +294,7 @@ export function toHomeView(hass: HomeAssistant, config: EcoseeCardConfig): HomeV
       fanAvailable: false,
       floorTemp: toFloorTemp(hass, config),
       preciseReadings: config.precise_readings === true,
+      readOnly: config.entity.startsWith('sensor.'),
       heatDemand: toHeatDemand(hass, config),
       airQuality: toAirQuality(hass, config),
       uvIndex: toUvIndex(hass, config),
@@ -322,6 +326,7 @@ export function toHomeView(hass: HomeAssistant, config: EcoseeCardConfig): HomeV
     fanAvailable: showFanAffordance(toFanModel(hass, config), config.show_fan),
     floorTemp: toFloorTemp(hass, config),
     preciseReadings: config.precise_readings === true,
+    readOnly: config.entity.startsWith('sensor.'),
     heatDemand: toHeatDemand(hass, config),
     airQuality: toAirQuality(hass, config),
     uvIndex: toUvIndex(hass, config),

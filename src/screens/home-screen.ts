@@ -248,6 +248,12 @@ export class EcoseeHomeScreen extends LitElement {
         font-variant-numeric: tabular-nums;
         color: var(--ecosee-demand, var(--ecosee-heat, #f3a13c));
       }
+      .menu.placeholder {
+        visibility: hidden;
+      }
+      .temp.static {
+        cursor: default;
+      }
       .demand .hours {
         font-size: 4.6cqw;
         font-weight: 600;
@@ -584,17 +590,23 @@ export class EcoseeHomeScreen extends LitElement {
                   ${
                     view.humidity !== null
                       ? html`<div class="hum">
-                          <span class="glyph">${icons.humidity}</span>${Math.round(view.humidity)}%
+                          <span class="glyph">${icons.humidity}</span>${this._formatHumidity(view)}%
                         </div>`
                       : nothing
                   }
-                  <button
-                    class="temp"
-                    aria-label="Adjust temperature"
-                    @click=${() => this._emit('temperature')}
-                  >
-                    ${formatReading(view.currentTemp, view.unit, view.preciseReadings)}
-                  </button>
+                  ${
+                    view.readOnly
+                      ? html`<div class="temp static" aria-label="Current temperature">
+                          ${formatReading(view.currentTemp, view.unit, view.preciseReadings)}
+                        </div>`
+                      : html`<button
+                          class="temp"
+                          aria-label="Adjust temperature"
+                          @click=${() => this._emit('temperature')}
+                        >
+                          ${formatReading(view.currentTemp, view.unit, view.preciseReadings)}
+                        </button>`
+                  }
                   ${this._renderSetpoints(view)}
                 `
               : html`<div class="unavailable">${view.name} unavailable</div>`
@@ -664,11 +676,24 @@ export class EcoseeHomeScreen extends LitElement {
           }
         </div>
         ${this._renderMode(view)}
-        <button class="menu" aria-label="Open menu" @click=${() => this._emit('menu')}>
-          ${icons.menu}
-        </button>
+        ${
+          // A read-only monitor has nothing behind the menu; an invisible glyph keeps
+          // the row's height so the Card lines up with its thermostat neighbours.
+          view.readOnly
+            ? html`<span class="menu placeholder" aria-hidden="true">${icons.menu}</span>`
+            : html`<button class="menu" aria-label="Open menu" @click=${() => this._emit('menu')}>
+                ${icons.menu}
+              </button>`
+        }
       </div>
     `;
+  }
+
+  /** Humidity as a whole percent, or with `precise_readings` as reported to one
+   *  decimal (no trailing `.0`). */
+  private _formatHumidity(view: HomeView): string {
+    const humidity = view.humidity ?? 0;
+    return String(view.preciseReadings ? Math.round(humidity * 10) / 10 : Math.round(humidity));
   }
 
   private _renderMode(view: HomeView): TemplateResult | typeof nothing {

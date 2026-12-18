@@ -190,16 +190,18 @@ sensors: # optional, the Sensors screen (see below)
 | `heating_time_entity`      | no       | Hours heating today (e.g. a `history_stats` time sensor). Shown beside the mode indicator.                            |
 | `heating_count_entity`     | no       | Heating runs today (e.g. a `history_stats` count sensor). Shown with the average run length.                          |
 | `precise_readings`         | no       | Show temperature readings to one decimal as reported instead of rounding. Setpoints are unaffected. Default off.      |
-| `air_quality_entity`       | no       | An entity carrying a US EPA air-quality index. Adds the AQI gauge.                                                    |
-| `uv_index_entity`          | no       | An entity carrying a UV index. Adds the UV gauge.                                                                     |
-| `fan_min_on_time_entity`   | no       | A `number` entity for fan minimum runtime. Adds a selector to the Fan screen.                                         |
-| `sensors`                  | no       | Temperature entities for the Sensors screen (see below).                                                              |
-| `inactivity_timeout`       | no       | Seconds an open control waits, idle, before returning home. `0` disables. Default 25.                                 |
-| `standby_screen`           | no       | Dim to a minimal clock display when left idle. Default off.                                                           |
-| `hide_name`                | no       | Hide the thermostat name on the Home Screen and control screens. Default off.                                         |
-| `compact`                  | no       | Render the card smaller (up to 320px instead of 460px). Same layout, scaled down. Default off.                        |
-| `hide_glow`                | no       | Hide the blue/amber edge glow shown while cooling or heating. Default off.                                            |
-| `background_color`         | no       | Card background: any CSS color (`#1a1a2e`), or `transparent` to show the dashboard behind it.                         |
+
+Fork addition: `entity` may also be a plain `sensor.*` temperature sensor. The Card then acts as a read-only room monitor (temperature, plus humidity via `humidity_entity`) with no menu or controls.
+| `air_quality_entity` | no | An entity carrying a US EPA air-quality index. Adds the AQI gauge. |
+| `uv_index_entity` | no | An entity carrying a UV index. Adds the UV gauge. |
+| `fan_min_on_time_entity` | no | A `number` entity for fan minimum runtime. Adds a selector to the Fan screen. |
+| `sensors` | no | Temperature entities for the Sensors screen (see below). |
+| `inactivity_timeout` | no | Seconds an open control waits, idle, before returning home. `0` disables. Default 25. |
+| `standby_screen` | no | Dim to a minimal clock display when left idle. Default off. |
+| `hide_name` | no | Hide the thermostat name on the Home Screen and control screens. Default off. |
+| `compact` | no | Render the card smaller (up to 320px instead of 460px). Same layout, scaled down. Default off. |
+| `hide_glow` | no | Hide the blue/amber edge glow shown while cooling or heating. Default off. |
+| `background_color` | no | Card background: any CSS color (`#1a1a2e`), or `transparent` to show the dashboard behind it. |
 
 #### Advanced
 

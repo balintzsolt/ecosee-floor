@@ -408,6 +408,26 @@ const floorHeating: Fixture = {
   }),
 };
 
+// A plain temperature sensor bound as a read-only room monitor (fork addition).
+const roomMonitor: Fixture = {
+  label: 'Room monitor',
+  config: {
+    type: 'custom:ecosee-card',
+    entity: 'sensor.bath_temperature',
+    humidity_entity: 'sensor.bath_humidity',
+    precise_readings: true,
+  },
+  hass: makeHass({
+    unit: '°C',
+    climate: {
+      entity_id: 'sensor.bath_temperature',
+      state: '21.4',
+      attributes: { friendly_name: 'Bathroom', unit_of_measurement: '°C' },
+    },
+    extra: [{ entity_id: 'sensor.bath_humidity', state: '59.1', attributes: {} }],
+  }),
+};
+
 export const fixtures: Fixture[] = [
   ecobeeAuto,
   ecobeeHeating,
@@ -419,4 +439,5 @@ export const fixtures: Fixture[] = [
   unavailable,
   unavailableWithAirQuality,
   floorHeating,
+  roomMonitor,
 ];

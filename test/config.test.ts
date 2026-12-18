@@ -307,3 +307,16 @@ describe('parseConfig — standby (per-element visibility, YAML-only)', () => {
     );
   });
 });
+
+// Fork addition: a plain sensor binds the Card as a read-only room monitor.
+describe('parseConfig — sensor monitor', () => {
+  it('accepts a sensor entity and reads its temperature from it', () => {
+    const config = parseConfig({ type: 'custom:ecosee-card', entity: 'sensor.bath_temperature' });
+    expect(config.entity).toBe('sensor.bath_temperature');
+    expect(config.temperature_entity).toBe('sensor.bath_temperature');
+  });
+
+  it('still rejects other domains', () => {
+    expect(() => parseConfig({ type: 'custom:ecosee-card', entity: 'light.x' })).toThrow();
+  });
+});
