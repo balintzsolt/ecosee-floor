@@ -80,6 +80,9 @@ export interface HomeView {
   currentTemp: number | null;
   unit: string;
   humidity: number | null;
+  /** The configured `humidity_entity`, when set: tapping the humidity line opens
+   *  its more-info dialog (history). Absent ⇒ the line is not tappable. */
+  humidityEntity?: string | null;
   /** From `hvac_action`; softly inferred when absent; `null` ⇒ indicator hidden. */
   equipment: EquipmentStatus | null;
   mode: SystemMode;
@@ -318,6 +321,7 @@ export function toHomeView(hass: HomeAssistant, config: EcoseeCardConfig): HomeV
     currentTemp,
     unit,
     humidity,
+    humidityEntity: config.humidity_entity ?? null,
     equipment,
     mode,
     setpoints,

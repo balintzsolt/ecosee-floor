@@ -569,6 +569,17 @@ export class EcoseeHomeScreen extends LitElement {
     );
   }
 
+  /** Open Home Assistant's more-info dialog (state + history) for an entity. */
+  private _moreInfo(entityId: string): void {
+    this.dispatchEvent(
+      new CustomEvent('hass-more-info', {
+        detail: { entityId },
+        bubbles: true,
+        composed: true,
+      }),
+    );
+  }
+
   override render(): TemplateResult | typeof nothing {
     const view = this.view;
     if (!view) return nothing;
@@ -589,9 +600,17 @@ export class EcoseeHomeScreen extends LitElement {
                   ${view.showName ? html`<div class="name" part="name">${view.name}</div>` : nothing}
                   ${
                     view.humidity !== null
-                      ? html`<div class="hum">
-                          <span class="glyph">${icons.humidity}</span>${this._formatHumidity(view)}%
-                        </div>`
+                      ? view.humidityEntity
+                        ? html`<button
+                            class="hum"
+                            aria-label="Humidity history"
+                            @click=${() => this._moreInfo(view.humidityEntity!)}
+                          >
+                            <span class="glyph">${icons.humidity}</span>${this._formatHumidity(view)}%
+                          </button>`
+                        : html`<div class="hum">
+                            <span class="glyph">${icons.humidity}</span>${this._formatHumidity(view)}%
+                          </div>`
                       : nothing
                   }
                   ${
