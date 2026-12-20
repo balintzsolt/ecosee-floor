@@ -106,6 +106,9 @@ export interface HomeView {
    *  `floor_temperature_entity` is configured (the floor pill is then hidden —
    *  ADR-0001 graceful degradation). A reading, never a setpoint. */
   floorTemp: number | null;
+  /** The configured `floor_temperature_entity`: tapping the floor pill opens its
+   *  more-info dialog (history). */
+  floorEntity?: string | null;
   /** Show readings (current, floor) unrounded to one decimal (`precise_readings`).
    *  Absent/`false` keeps the device rounding. Setpoints are unaffected. */
   preciseReadings?: boolean;
@@ -296,6 +299,7 @@ export function toHomeView(hass: HomeAssistant, config: EcoseeCardConfig): HomeV
       weatherCondition: weather,
       fanAvailable: false,
       floorTemp: toFloorTemp(hass, config),
+      floorEntity: config.floor_temperature_entity ?? null,
       preciseReadings: config.precise_readings === true,
       readOnly: config.entity.startsWith('sensor.'),
       heatDemand: toHeatDemand(hass, config),
@@ -329,6 +333,7 @@ export function toHomeView(hass: HomeAssistant, config: EcoseeCardConfig): HomeV
     weatherCondition: weather,
     fanAvailable: showFanAffordance(toFanModel(hass, config), config.show_fan),
     floorTemp: toFloorTemp(hass, config),
+    floorEntity: config.floor_temperature_entity ?? null,
     preciseReadings: config.precise_readings === true,
     readOnly: config.entity.startsWith('sensor.'),
     heatDemand: toHeatDemand(hass, config),

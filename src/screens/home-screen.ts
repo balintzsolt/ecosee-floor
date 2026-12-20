@@ -606,10 +606,12 @@ export class EcoseeHomeScreen extends LitElement {
                             aria-label="Humidity history"
                             @click=${() => this._moreInfo(view.humidityEntity!)}
                           >
-                            <span class="glyph">${icons.humidity}</span>${this._formatHumidity(view)}%
+                            <span class="glyph">${icons.humidity}</span
+                            >${this._formatHumidity(view)}%
                           </button>`
                         : html`<div class="hum">
-                            <span class="glyph">${icons.humidity}</span>${this._formatHumidity(view)}%
+                            <span class="glyph">${icons.humidity}</span
+                            >${this._formatHumidity(view)}%
                           </div>`
                       : nothing
                   }
@@ -781,7 +783,7 @@ export class EcoseeHomeScreen extends LitElement {
       <div class="setpoints" part="setpoints">
         ${heat !== null ? this._renderOval('heat', heat, view.unit) : nothing}
         ${cool !== null ? this._renderOval('cool', cool, view.unit) : nothing}
-        ${floor !== null ? this._renderFloor(floor, view.unit, view.preciseReadings) : nothing}
+        ${floor !== null ? this._renderFloor(floor, view.unit, view.preciseReadings, view.floorEntity ?? null) : nothing}
       </div>
     `;
   }
@@ -789,11 +791,25 @@ export class EcoseeHomeScreen extends LitElement {
   /** The optional floor-temperature pill, sitting after the setpoint ovals in the
    *  same row. A reading, not a control: it is not a button and emits no action,
    *  so the row still shows it when the System Mode has no setpoints (Off). */
-  private _renderFloor(value: number, unit: string, precise = false): TemplateResult {
-    return html`<div class="floor-pill" part="floor-temperature">
-      <span class="sr-only">Floor temperature: </span
-      ><span class="glyph">${icons.floor}</span>${formatReading(value, unit, precise)}
-    </div>`;
+  private _renderFloor(
+    value: number,
+    unit: string,
+    precise = false,
+    entityId: string | null = null,
+  ): TemplateResult {
+    const body = html`<span class="sr-only">Floor temperature: </span
+      ><span class="glyph">${icons.floor}</span>${formatReading(value, unit, precise)}`;
+    // With a known entity the pill is a tap target for its history (more-info).
+    return entityId
+      ? html`<button
+          class="floor-pill"
+          part="floor-temperature"
+          aria-label="Floor temperature history"
+          @click=${() => this._moreInfo(entityId)}
+        >
+          ${body}
+        </button>`
+      : html`<div class="floor-pill" part="floor-temperature">${body}</div>`;
   }
 
   private _renderOval(setpoint: SetpointTarget, value: number, unit: string): TemplateResult {
